@@ -36,6 +36,8 @@ bases de datos, secretos ni ficheros de prácticas. Usa tu copia autorizada de P
 ## Pruebas
 - Desde esta carpeta, con Flask y prometheus-client:
   `python -m unittest discover -s tests -v`.
+- Revisión del contrato y verificación de percentiles (CAI2-19, CAI2-16): ver
+  [REVISION_METRICAS.md](REVISION_METRICAS.md); la tabla se regenera con `python tests/percentiles.py`.
 - Desde `app_completa` ya instrumentada y con las dependencias de P6:
   `PYTHONPATH="$PWD" python /ruta/a/este/paquete/tests/smoke_p6.py`.
   Usa la factoría real, SQLite temporal y artefactos TF-IDF sintéticos; no usa datos
