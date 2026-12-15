@@ -9,6 +9,7 @@ Todo lo que se afirma aquí está comprobado con una prueba ejecutable:
 cd instrumentacion
 python -m unittest discover -s tests -v   # 19 pruebas: OK (1 fallo esperado, documentado)
 python tests/percentiles.py               # tabla de percentiles de la sección 3
+# Desde app_completa instrumentada (P6): smoke_p6.py y medir_latencias_p6.py (sección 4)
 ```
 
 ## 1. Contrato v1 (CAI2-19)
@@ -36,20 +37,21 @@ python tests/percentiles.py               # tabla de percentiles de la sección 
 | Redirección por barra final (308) | `__unmatched__`, `3xx` | Aparecerá un `3xx` si el cliente omite la barra |
 
 ### Hallazgos
-1. **Media · Respuestas cortadas por un `before_request` anterior no se cuentan.** Si otro hook
-   registrado antes que `init_metrics` responde (un 401 de autenticación o un 429 de limitación),
-   `cai_start` no llega a ejecutarse y esa respuesta no aparece en ninguna métrica. Lo documenta
-   `test_respuesta_cortada_por_un_before_request_previo_se_cuenta` (marcada como fallo esperado).
-   En la P5 no hay ningún `before_request`, así que hoy no afecta; hay que comprobarlo en la P6.
-   Arreglo propuesto: registrar `cai_start` el primero, con
+1. **No afecta a la P6 · Respuestas cortadas por un `before_request` anterior no se cuentan.** Si
+   otro hook registrado antes que `init_metrics` responde (un 401 de autenticación o un 429 de
+   limitación), `cai_start` no llega a ejecutarse y esa respuesta no aparece en ninguna métrica. Lo
+   documenta `test_respuesta_cortada_por_un_before_request_previo_se_cuenta` (marcada como fallo
+   esperado). **Comprobado en la P6: no registra ningún `before_request`** (la autenticación JWT va en
+   decoradores dentro de las vistas), y sus 401 sí se cuentan. Solo importaría si se añade, por
+   ejemplo, Flask-Limiter; el arreglo sería registrar `cai_start` el primero, con
    `app.before_request_funcs.setdefault(None, []).insert(0, cai_start)`.
-2. **Media · Mezcla de 4xx y 2xx en los percentiles.** Los 404 y 405 son muy rápidos y, si se agregan
-   con las respuestas correctas, bajan p50/p95. El panel de latencia debería filtrar
-   `status_class="2xx"` o mostrarlo por clase.
-3. **Baja · Resolución de los buckets entre 25 y 50 ms.** Con el reparto `normal` (10–40 ms), el p95
-   real es 38,5 ms y Prometheus estima 47,5 ms (+9 ms, dentro del bucket de 25 ms de ancho). Si las
-   latencias reales de la app caen en ese tramo, conviene añadir `0.075` y `0.15` **antes** de grabar la
-   demo (sería el contrato v2). Se decide al medir la app real con la P6.
+2. **Media · Mezcla de 4xx y 2xx en los percentiles.** En la P6, un 401 tarda 0,6 ms y un 404 1 ms,
+   frente a los 2–220 ms de las respuestas correctas (sección 4). Si se agregan juntos, bajan p50/p95.
+   El panel de latencia debe filtrar `status_class="2xx"` o mostrarlo por clase.
+3. **Resuelto · Resolución de los buckets.** Con el reparto `normal` (10–40 ms), el p95 real es 38,5 ms
+   y Prometheus estima 47,5 ms (+9 ms, dentro del bucket de 25 ms de ancho). Medida la P6 (sección 4),
+   sus latencias típicas (2, 19, 48 y 218 ms) caen en buckets distintos y ninguna ruta se concentra en
+   un tramo ancho, así que **se mantiene el contrato v1** sin cambiar los buckets.
 4. **Baja · Tope en 5 s.** Una observación por encima del último bucket solo cae en `+Inf`, y
    `histogram_quantile` devuelve 5 s (el último límite finito). El escenario lento de CAI2-23 debe
    quedarse por debajo de 5 s (por ejemplo 1–2 s), o el panel lo mostrará recortado.
@@ -141,3 +143,26 @@ La única excepción es la prevista: por encima de 5 s el resultado se recorta a
 
 **Pendiente:** contrastar la réplica con un Prometheus real en cuanto esté el scraping (CAI2-24), dentro
 de CAI2-5.
+
+## 4. Latencias reales de la P6 instrumentada
+
+Medido el 15/12 con `tests/medir_latencias_p6.py`: P6 terminada (`app_completa`) con `init_metrics`
+añadido según el README, copia de la base real, 20 peticiones por ruta con el cliente de pruebas de
+Flask (sin red). `smoke_p6.py` también pasa sobre esta misma app.
+
+| Ruta | Código | p50 (ms) | máx (ms) | Tamaño de la respuesta |
+| --- | --- | --- | --- | --- |
+| `GET /api/articulos` | 200 | 218,2 | 430,8 | 13,8 MB |
+| `GET /api/users` | 200 | 48,1 | 214,4 | 204 KB |
+| `GET /api/articles/<id>/similars` | 200 | 18,7 | 31,0 | 18 KB |
+| `GET /api/articulos/<id>` | 200 | 2,1 | 6,3 | 8 KB |
+| `GET /api/articulos/<id>` inexistente | 404 | 0,9 | 1,3 | — |
+| Recomendaciones y análisis social, sin login | 401 | 0,6 | 1,0 | — |
+
+- Arranque de la app: unos 5–6 s (entrena el modelo colaborativo y calcula las comunidades).
+- `GET /api/articulos` devuelve todos los artículos con su texto: es la ruta lenta natural de la demo,
+  sin añadir retardos artificiales a la app (lo prohíbe CAI2-23).
+- Las rutas de recomendaciones y análisis social exigen JWT: el script de tráfico debe registrar un
+  usuario de demo y hacer login, o solo generará 401.
+- Varían entre ejecuciones (en una segunda pasada, `GET /api/articulos` dio 195 ms de p50). Son de una sola máquina y sin red; sirven para elegir buckets y escenarios, no como cifras
+  de rendimiento de la memoria.

@@ -48,6 +48,10 @@ def main():
             assert actual == {('/api/articulos', '2xx'): 1, ('/api/users', '2xx'): 1,
                               ('/api/articulos/<int:article_id>', '4xx'): 2}, actual
         assert response.text == client.get('/metrics').text
+        # Cerrar las conexiones SQLite: en Windows no se puede borrar un fichero abierto.
+        from app.models import db
+        with app.app_context():
+            db.engine.dispose()
         print('P6: factoría WSGI real; 2 respuestas 200, 2 respuestas 404, /metrics excluido.')
 
 
