@@ -46,6 +46,7 @@ Se refresca cada 5 s y muestra los últimos 15 min. Si se retoca en la UI, hay q
 |---|---|---|
 | Tráfico: peticiones por segundo | `sum(rate(cai_http_requests_total{job="cai-flask"}[1m]))` y `sum by (route) (...)` | CAI2-2 |
 | Fallos: proporción de respuestas 5xx (4xx aparte) y «5xx en el último minuto» | `(sum(rate(...{status_class="5xx"}[1m])) or vector(0)) / sum(rate(...[1m]))`, igual para 4xx | CAI2-25 |
+| Latencia: percentiles p50, p95 y p99 (respuestas 2xx) | `histogram_quantile(0.99, sum by (le) (rate(cai_http_request_duration_seconds_bucket{job="cai-flask",status_class="2xx"}[5m])))`, igual con 0.50 y 0.95, más la media `_sum/_count` como referencia | CAI2-10 |
 
 Comprobación del panel de tráfico: con tráfico local (por ejemplo, el bucle de
 [`../prometheus/README.md`](../prometheus/README.md)) la serie *Total* sube en pocos segundos,
@@ -55,3 +56,14 @@ Comprobación del panel de fallos: con la app arrancada con `demo/arrancar-app.p
 `python demo/provocar_5xx.py` (ver [`../demo/README.md`](../demo/README.md)). La línea roja de 5xx
 sube y el indicador cambia de color; los 404 de una ruta inexistente solo suben la línea naranja
 de 4xx. Un minuto después de parar todo el tráfico, el indicador muestra «sin tráfico».
+
+Comprobación del panel de percentiles: tráfico rápido a `/api/articulos/1` (unos 2 ms) y, mezclada,
+1 de cada 20 peticiones a `/api/articulos` (devuelve todos los artículos, unos 200 ms). Resultado
+de referencia (15/12, ventana de 5 min):
+
+| Tráfico | p50 | p95 | p99 | media |
+|---|---|---|---|---|
+| Solo rápidas (7.011 peticiones) | 2,5 ms | 4,8 ms | 5,0 ms | 1,9 ms |
+| Con cola lenta (1,5 % de la ventana) | 2,5 ms | 4,8 ms | **153 ms** | 4,3 ms |
+
+El p99 ve la cola y la media apenas se mueve. El p95 solo la vería si las lentas superasen el 5 %.

@@ -307,6 +307,169 @@
         "justifyMode": "center",
         "orientation": "auto"
       }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Latencia: percentiles p50, p95 y p99 (respuestas 2xx)",
+      "description": "histogram_quantile sobre las tasas de los buckets de cai_http_request_duration_seconds en ventanas de 5 min, agregando con sum by (le). Solo respuestas 2xx: los 4xx/5xx rápidos o lentos falsearían la latencia del servicio. La media (gris, discontinua) se muestra solo para comparar: una cola de peticiones lentas la mueve poco y no describe a nadie; el p99 sí la ve. Por encima de 5 s (último bucket) el percentil se queda en 5 s.",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cai-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(cai_http_request_duration_seconds_bucket{job=\"cai-flask\",status_class=\"2xx\"}[5m])))",
+          "legendFormat": "p50",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(cai_http_request_duration_seconds_bucket{job=\"cai-flask\",status_class=\"2xx\"}[5m])))",
+          "legendFormat": "p95",
+          "range": true
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(cai_http_request_duration_seconds_bucket{job=\"cai-flask\",status_class=\"2xx\"}[5m])))",
+          "legendFormat": "p99",
+          "range": true
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
+          "expr": "sum(rate(cai_http_request_duration_seconds_sum{job=\"cai-flask\",status_class=\"2xx\"}[5m])) / sum(rate(cai_http_request_duration_seconds_count{job=\"cai-flask\",status_class=\"2xx\"}[5m]))",
+          "legendFormat": "media (referencia)",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "decimals": 1,
+          "custom": {
+            "axisLabel": "latencia",
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p99"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "media (referencia)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     }
   ]
 }
