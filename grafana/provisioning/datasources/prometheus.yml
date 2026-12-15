@@ -1,0 +1,15 @@
+# Fuente de datos de Grafana para la demo D7 (CAI2-18).
+# Grafana la crea al arrancar; no hay que configurarla a mano ni guarda claves.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: cai-prometheus          # uid fijo: los paneles del dashboard lo referencian
+    type: prometheus
+    access: proxy                # las consultas las hace el servidor de Grafana, no el navegador
+    url: http://127.0.0.1:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 5s           # igual que scrape_interval de prometheus/prometheus.yml
