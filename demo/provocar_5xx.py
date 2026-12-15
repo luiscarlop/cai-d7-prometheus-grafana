@@ -11,6 +11,7 @@ Uso (desde la raíz del repo, con la app arrancada):
 """
 import argparse
 import collections
+import contextlib
 import os
 import sqlite3
 import sys
@@ -22,6 +23,28 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 DB_POR_DEFECTO = Path(os.environ.get("TEMP", "/tmp")) / "cai-d7-app" / "instance" / "articles.db"
+
+
+def validar_db(db):
+    """Devuelve la ruta absoluta de la copia de la base de datos o termina si no es segura."""
+    db = Path(db).resolve()
+    if REPO in db.parents:
+        sys.exit(f"Me niego a bloquear {db}: está dentro del repo. Arranca la app con demo/arrancar-app.ps1.")
+    if not db.exists():
+        sys.exit(f"No existe {db}. Arranca antes la app con demo/arrancar-app.ps1.")
+    return db
+
+
+@contextlib.contextmanager
+def bloqueo_exclusivo(db):
+    """Bloquea en exclusiva la base de datos mientras dura el bloque with."""
+    con = sqlite3.connect(validar_db(db), timeout=10, isolation_level=None)
+    con.execute("BEGIN EXCLUSIVE")
+    try:
+        yield
+    finally:
+        con.execute("ROLLBACK")
+        con.close()
 
 
 def pedir(url, codigos, duraciones, parar):
@@ -46,27 +69,16 @@ def main():
     p.add_argument("--db", type=Path, default=DB_POR_DEFECTO, help="copia de la base de datos que usa la app")
     a = p.parse_args()
 
-    db = a.db.resolve()
-    if REPO in db.parents:
-        sys.exit(f"Me niego a bloquear {db}: está dentro del repo. Arranca la app con demo/arrancar-app.ps1.")
-    if not db.exists():
-        sys.exit(f"No existe {db}. Arranca antes la app con demo/arrancar-app.ps1.")
-
-    con = sqlite3.connect(db, timeout=10, isolation_level=None)
-    con.execute("BEGIN EXCLUSIVE")
-    print(f"Base de datos bloqueada ({db}) durante {a.segundos:.0f} s; {a.clientes} clientes contra {a.url}")
-
+    db = validar_db(a.db)
     codigos, duraciones, parar = collections.Counter(), [], threading.Event()
     hilos = [threading.Thread(target=pedir, args=(a.url, codigos, duraciones, parar), daemon=True)
              for _ in range(a.clientes)]
-    try:
+    with bloqueo_exclusivo(db):
+        print(f"Base de datos bloqueada ({db}) durante {a.segundos:.0f} s; {a.clientes} clientes contra {a.url}")
         for h in hilos:
             h.start()
         time.sleep(a.segundos)
-    finally:
-        con.execute("ROLLBACK")
-        con.close()
-        print("Bloqueo liberado.")
+    print("Bloqueo liberado.")
     parar.set()
     for h in hilos:
         h.join()
