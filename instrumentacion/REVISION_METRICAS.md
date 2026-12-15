@@ -141,8 +141,10 @@ La única excepción es la prevista: por encima de 5 s el resultado se recorta a
   desviarse cientos de ms (1.898,7 frente a 2.312,5 ms). Es el coste de agregar en el servidor con buckets
   fijos, frente a un summary, que calcula cuantiles exactos pero no se puede agregar entre instancias.
 
-**Pendiente:** contrastar la réplica con un Prometheus real en cuanto esté el scraping (CAI2-24), dentro
-de CAI2-5.
+**Contrastado con Prometheus 3.17.0 (15/12):** `tests/contrastar_prometheus.py` sirve el `/metrics`
+de cada escenario, deja que un Prometheus real lo raspe y le pregunta `histogram_quantile`. En los
+12 casos (4 escenarios × 3 percentiles) el valor de Prometheus coincide exactamente con el de la
+réplica de esta tabla.
 
 ## 4. Latencias reales de la P6 instrumentada
 

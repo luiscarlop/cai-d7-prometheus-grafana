@@ -1,5 +1,7 @@
 # Evidencias de la demo D7 (15/12/2026)
 
+Paquete completo para la memoria y la presentación (consultas, comandos, cifras, límites y aportaciones): [PAQUETE_TERRA.md](PAQUETE_TERRA.md).
+
 Capturas de la demo local, recortadas para quitar las pestañas y la barra del navegador.
 Solo muestran rutas de la API, códigos agregados y tiempos; no hay datos privados.
 
