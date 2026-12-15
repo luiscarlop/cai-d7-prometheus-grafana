@@ -1,0 +1,25 @@
+name: CAI
+channels:
+  - defaults
+  - conda-forge
+  - https://repo.anaconda.com/pkgs/main
+  - https://repo.anaconda.com/pkgs/r
+dependencies:
+  # Entorno de la P2 (CAI.lock.yml de la Práctica 2)
+  - python=3.13.7
+  - flask=3.1.2
+  - flask-jwt-extended=4.7.0
+  - flask-sqlalchemy=3.1.1
+  - requests=2.32.5
+  - sqlalchemy=2.0.43
+  - werkzeug=3.1.3
+  # Paquetes que añade la P4 (notebooks y sistemas de recomendación)
+  - numpy=2.5.4
+  - scipy=1.18.1
+  - scikit-learn=1.9.1
+  - nltk=3.10.4
+  - pandas=3.1.0
+  - matplotlib=3.11.2
+  - ipykernel=7.4.0
+  # Paquete que añade la P6 (análisis de redes sociales)
+  - networkx=3.5

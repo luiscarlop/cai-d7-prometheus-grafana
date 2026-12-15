@@ -1,0 +1,13 @@
+# Carga los dashboards JSON de grafana/dashboards/ al arrancar Grafana.
+# CAI_D7_DASHBOARDS lo define grafana/arrancar-grafana.ps1 con la ruta absoluta.
+apiVersion: 1
+
+providers:
+  - name: cai-d7
+    folder: CAI D7
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true         # se puede retocar en la UI; para guardarlo, exportar el JSON al repo
+    updateIntervalSeconds: 10
+    options:
+      path: ${CAI_D7_DASHBOARDS}

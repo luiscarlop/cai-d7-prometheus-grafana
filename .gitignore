@@ -1,0 +1,54 @@
+# Binarios de Prometheus/Grafana descargados en local (no se versionan; ver prometheus/ y grafana/)
+herramientas/
+
+# Datos de ejecución de Prometheus (TSDB) y Grafana. Los scripts los dejan en $env:TEMP;
+# estas reglas cubren el caso de que se creen dentro del repo por error.
+prometheus-data/
+grafana-data/
+/data/
+prometheus/data/
+grafana/data/
+wal/
+chunks_head/
+grafana.db
+grafana.db-journal
+grafana/plugins/
+grafana/logs/
+grafana/sessions/
+custom.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.env
+.flaskenv
+*.pem
+*.key
+secrets/
+
+# SQLite: temporales (articles.db sí se versiona para la demo)
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Entrega, logs y basura del sistema/editor
+*.zip
+*.log
+*.tmp
+~$*
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,19 @@
+# Prometheus para la demo D7 (CAI2-24).
+# Raspa la app Flask (P6 app_completa) instrumentada con instrumentacion/cai_metrics.py.
+# Todo es local: la app escucha en 127.0.0.1:5000 y Prometheus en 127.0.0.1:9090.
+
+global:
+  # 5 s da 12 muestras por minuto: suficiente para rate(...[1m]) en los paneles
+  # y para que en la demo se vea el cambio a los pocos segundos.
+  scrape_interval: 5s
+  scrape_timeout: 4s          # debe ser <= scrape_interval
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: cai-flask
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets: ["127.0.0.1:5000"]
+        labels:
+          app: p6-app-completa
