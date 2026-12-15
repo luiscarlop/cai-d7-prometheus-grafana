@@ -17,6 +17,7 @@ $env:GF_PATHS_PROVISIONING   = Join-Path $PSScriptRoot 'provisioning'
 $env:GF_PATHS_DATA           = Join-Path $datos 'data'
 $env:GF_PATHS_LOGS           = Join-Path $datos 'logs'
 $env:GF_PATHS_PLUGINS        = Join-Path $datos 'plugins'
+$env:CAI_D7_DASHBOARDS       = Join-Path $PSScriptRoot 'dashboards'   # lo usa provisioning/dashboards/cai-d7.yml
 
 # Grafana no crea estas carpetas por su cuenta: si no existen, falla al crear grafana.db.
 foreach ($d in $env:GF_PATHS_DATA, $env:GF_PATHS_LOGS, $env:GF_PATHS_PLUGINS) {

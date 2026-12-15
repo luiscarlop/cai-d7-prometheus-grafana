@@ -1,0 +1,69 @@
+{
+  "uid": "cai-d7",
+  "title": "CAI D7 - API Flask",
+  "description": "Tráfico, fallos y latencia de la app P6 (contrato de métricas v1). Fuente: Prometheus (job cai-flask).",
+  "tags": ["cai-d7", "flask", "prometheus"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "schemaVersion": 41,
+  "version": 1,
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Tráfico: peticiones por segundo",
+      "description": "rate() del contador cai_http_requests_total en ventanas de 1 min. Total y por ruta normalizada (url_rule de Flask; __unmatched__ = rutas que no existen). /metrics no se cuenta.",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "cai-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "cai-prometheus" },
+          "expr": "sum(rate(cai_http_requests_total{job=\"cai-flask\"}[1m]))",
+          "legendFormat": "Total",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "prometheus", "uid": "cai-prometheus" },
+          "expr": "sum by (route) (rate(cai_http_requests_total{job=\"cai-flask\"}[1m]))",
+          "legendFormat": "{{route}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "peticiones/s",
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Total" },
+            "properties": [
+              { "id": "custom.lineWidth", "value": 3 },
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "text" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      }
+    }
+  ]
+}

@@ -34,3 +34,18 @@ Para empezar desde un entorno limpio basta con parar Grafana y borrar `$env:TEMP
 1. Entrar en <http://127.0.0.1:3000> con `admin` / `admin` (y fijar una contraseña nueva, que no se versiona).
 2. *Connections → Data sources*: aparece **Prometheus** (provisionada, no editable). *Test* → "Successfully queried the Prometheus API".
 3. *Explore* con la fuente Prometheus y la consulta `up{job="cai-flask"}` → devuelve `1`.
+
+## 4. Dashboard «CAI D7 - API Flask»
+
+Se provisiona desde [`dashboards/cai-d7.json`](dashboards/cai-d7.json) (carpeta *CAI D7* en
+*Dashboards*) mediante [`provisioning/dashboards/cai-d7.yml`](provisioning/dashboards/cai-d7.yml).
+Se refresca cada 5 s y muestra los últimos 15 min. Si se retoca en la UI, hay que exportar el JSON
+(*Export → Export as JSON*) y sustituir `dashboards/cai-d7.json` para que el cambio quede en el repo.
+
+| Panel | Consulta | Ticket |
+|---|---|---|
+| Tráfico: peticiones por segundo | `sum(rate(cai_http_requests_total{job="cai-flask"}[1m]))` y `sum by (route) (...)` | CAI2-2 |
+
+Comprobación del panel de tráfico: con tráfico local (por ejemplo, el bucle de
+[`../prometheus/README.md`](../prometheus/README.md)) la serie *Total* sube en pocos segundos,
+cada ruta aparece por separado y el eje indica peticiones/s.
