@@ -45,7 +45,13 @@ Se refresca cada 5 s y muestra los últimos 15 min. Si se retoca en la UI, hay q
 | Panel | Consulta | Ticket |
 |---|---|---|
 | Tráfico: peticiones por segundo | `sum(rate(cai_http_requests_total{job="cai-flask"}[1m]))` y `sum by (route) (...)` | CAI2-2 |
+| Fallos: proporción de respuestas 5xx (4xx aparte) y «5xx en el último minuto» | `(sum(rate(...{status_class="5xx"}[1m])) or vector(0)) / sum(rate(...[1m]))`, igual para 4xx | CAI2-25 |
 
 Comprobación del panel de tráfico: con tráfico local (por ejemplo, el bucle de
 [`../prometheus/README.md`](../prometheus/README.md)) la serie *Total* sube en pocos segundos,
 cada ruta aparece por separado y el eje indica peticiones/s.
+
+Comprobación del panel de fallos: con la app arrancada con `demo/arrancar-app.ps1`, lanzar
+`python demo/provocar_5xx.py` (ver [`../demo/README.md`](../demo/README.md)). La línea roja de 5xx
+sube y el indicador cambia de color; los 404 de una ruta inexistente solo suben la línea naranja
+de 4xx. Un minuto después de parar todo el tráfico, el indicador muestra «sin tráfico».

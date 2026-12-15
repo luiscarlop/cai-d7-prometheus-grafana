@@ -2,35 +2,60 @@
   "uid": "cai-d7",
   "title": "CAI D7 - API Flask",
   "description": "Tráfico, fallos y latencia de la app P6 (contrato de métricas v1). Fuente: Prometheus (job cai-flask).",
-  "tags": ["cai-d7", "flask", "prometheus"],
+  "tags": [
+    "cai-d7",
+    "flask",
+    "prometheus"
+  ],
   "timezone": "browser",
   "editable": true,
   "graphTooltip": 1,
   "refresh": "5s",
-  "time": { "from": "now-15m", "to": "now" },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
   "schemaVersion": 41,
   "version": 1,
-  "templating": { "list": [] },
-  "annotations": { "list": [] },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
   "panels": [
     {
       "id": 1,
       "type": "timeseries",
       "title": "Tráfico: peticiones por segundo",
       "description": "rate() del contador cai_http_requests_total en ventanas de 1 min. Total y por ruta normalizada (url_rule de Flask; __unmatched__ = rutas que no existen). /metrics no se cuenta.",
-      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "cai-prometheus" },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cai-prometheus"
+      },
       "targets": [
         {
           "refId": "A",
-          "datasource": { "type": "prometheus", "uid": "cai-prometheus" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
           "expr": "sum(rate(cai_http_requests_total{job=\"cai-flask\"}[1m]))",
           "legendFormat": "Total",
           "range": true
         },
         {
           "refId": "B",
-          "datasource": { "type": "prometheus", "uid": "cai-prometheus" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
           "expr": "sum by (route) (rate(cai_http_requests_total{job=\"cai-flask\"}[1m]))",
           "legendFormat": "{{route}}",
           "range": true
@@ -52,17 +77,235 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Total" },
+            "matcher": {
+              "id": "byName",
+              "options": "Total"
+            },
             "properties": [
-              { "id": "custom.lineWidth", "value": 3 },
-              { "id": "color", "value": { "mode": "fixed", "fixedColor": "text" } }
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
             ]
           }
         ]
       },
       "options": {
-        "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"] },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Fallos: proporción de respuestas 5xx (4xx aparte)",
+      "description": "5xx / total y 4xx / total sobre la misma ventana de 1 min. Los 4xx (404, 401...) son errores del cliente y no cuentan como fallos del servicio. Sin tráfico la proporción es 0/0: la línea se corta en lugar de marcar un 0 % engañoso.",
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cai-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
+          "expr": "(sum(rate(cai_http_requests_total{job=\"cai-flask\",status_class=\"5xx\"}[1m])) or vector(0)) / sum(rate(cai_http_requests_total{job=\"cai-flask\"}[1m]))",
+          "legendFormat": "5xx (fallos del servicio)",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
+          "expr": "(sum(rate(cai_http_requests_total{job=\"cai-flask\",status_class=\"4xx\"}[1m])) or vector(0)) / sum(rate(cai_http_requests_total{job=\"cai-flask\"}[1m]))",
+          "legendFormat": "4xx (errores del cliente)",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 1,
+          "custom": {
+            "axisLabel": "% de respuestas",
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx (fallos del servicio)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx (errores del cliente)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "5xx en el último minuto",
+      "description": "Proporción actual de respuestas 5xx. Muestra «sin tráfico» cuando no llegan peticiones (0/0), en vez de un 0 % que parecería salud.",
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cai-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cai-prometheus"
+          },
+          "expr": "(sum(rate(cai_http_requests_total{job=\"cai-flask\",status_class=\"5xx\"}[1m])) or vector(0)) / sum(rate(cai_http_requests_total{job=\"cai-flask\"}[1m]))",
+          "legendFormat": "5xx",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "noValue": "sin tráfico",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "sin tráfico",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
       }
     }
   ]

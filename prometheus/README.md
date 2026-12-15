@@ -32,8 +32,11 @@ Debe terminar con `SUCCESS`.
 ## 3. Arrancar la app (terminal 1)
 
 ```powershell
-flask --app app_completa/wsgi run --host 127.0.0.1 --port 5000
+powershell -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1
 ```
+
+Arranca la app en `127.0.0.1:5000` sobre una copia de `app_completa/instance` en `$env:TEMP`,
+para que la demo no modifique la base de datos versionada (ver [`../demo/README.md`](../demo/README.md)).
 
 Comprobar que `http://127.0.0.1:5000/metrics` responde con texto que empieza por `# HELP`.
 
