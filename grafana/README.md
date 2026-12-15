@@ -20,7 +20,7 @@ La carpeta `herramientas/` no se sube al repo.
 Antes, Prometheus y la app tienen que estar arrancados (ver [`../prometheus/README.md`](../prometheus/README.md)).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\grafana\arrancar-grafana.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\grafana\arrancar-grafana.ps1
 ```
 
 El script apunta Grafana a `grafana\provisioning` y guarda sus datos, logs y plugins en

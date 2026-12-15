@@ -3,8 +3,11 @@
 # nunca modifica app_completa/instance/articles.db, que está versionada.
 #
 # Uso (desde la raíz del repo, con el entorno CAI activado):
-#   powershell -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1            # reutiliza la copia
-#   powershell -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1 -Limpia    # copia nueva
+#   powershell -NoProfile -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1            # reutiliza la copia
+#   powershell -NoProfile -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1 -Limpia    # copia nueva
+#
+# -NoProfile es necesario: si no, el perfil de conda reactiva el entorno base en la nueva
+# ventana de PowerShell y la app no encuentra sus dependencias (flask_sqlalchemy...).
 param([switch]$Limpia)
 
 $ErrorActionPreference = 'Stop'

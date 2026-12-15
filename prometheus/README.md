@@ -32,7 +32,7 @@ Debe terminar con `SUCCESS`.
 ## 3. Arrancar la app (terminal 1)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1
 ```
 
 Arranca la app en `127.0.0.1:5000` sobre una copia de `app_completa/instance` en `$env:TEMP`,

@@ -5,7 +5,7 @@ Todos los comandos se lanzan **desde la raíz del repo** con el entorno `CAI` ac
 ## Arrancar la app
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo\arrancar-app.ps1
 ```
 
 La app escucha en `127.0.0.1:5000` y usa una **copia** de `app_completa/instance`

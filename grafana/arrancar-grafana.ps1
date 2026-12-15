@@ -1,5 +1,5 @@
 ﻿# Arranca Grafana para la demo D7 con la configuración versionada en grafana/.
-# Uso (desde la raíz del repo):  powershell -ExecutionPolicy Bypass -File .\grafana\arrancar-grafana.ps1
+# Uso (desde la raíz del repo):  powershell -NoProfile -ExecutionPolicy Bypass -File .\grafana\arrancar-grafana.ps1
 # Grafana queda en http://127.0.0.1:3000 (usuario admin / admin; pide cambiarla la primera vez).
 
 $ErrorActionPreference = 'Stop'
