@@ -2,6 +2,8 @@
 
 Paquete completo para la memoria y la presentación (consultas, comandos, cifras, límites y aportaciones): [PAQUETE_TERRA.md](PAQUETE_TERRA.md).
 
+Preguntas y respuestas para la proyección del 17/12 (versión provisional, pendiente de la memoria): [PREGUNTAS_PROYECCION.md](PREGUNTAS_PROYECCION.md).
+
 Capturas de la demo local, recortadas para quitar las pestañas y la barra del navegador.
 Solo muestran rutas de la API, códigos agregados y tiempos; no hay datos privados.
 
