@@ -1,8 +1,7 @@
 # Preguntas para la proyección del 17/12 (CAI2-7)
 
-> **Versión provisional.** Pendiente de contrastar con la memoria (CAI2-21) cuando esté subida:
-> revisar que cada respuesta coincide con lo que dice la memoria y añadir preguntas sobre lo que
-> la memoria desarrolle y aquí no aparezca.
+Contrastada con la memoria (`Memoria_D7.pdf`, CAI2-21) y con la presentación (CAI2-15): las
+respuestas y las cifras coinciden con las de los dos documentos.
 
 Respuestas cortas, de unos 30 segundos, con su responsable. El responsable es quien presenta esa
 parte en el vídeo; si no está, responde el siguiente de la columna «Apoyo». Todas las cifras salen de
@@ -87,6 +86,10 @@ cuando en realidad no sabemos nada.
 Bloqueando en exclusiva una copia de la base de datos SQLite: las consultas esperan 5 s, fallan y la
 app devuelve 500 reales. No añadimos endpoints de fallo a la app y nunca tocamos la base del repo.
 
+**C6. ¿Por qué en el tramo de fallos los 4xx bajan a 0 %?**
+Para saber que un artículo no existe, la app tiene que consultar la base de datos. Con la base
+bloqueada, esa consulta también falla y la petición que antes era un 404 acaba en 500.
+
 ## D. Percentiles p95/p99 · Gonzalo
 
 **D1. ¿Por qué no basta la media?**
@@ -135,3 +138,8 @@ un umbral) y separar la latencia por ruta para saber qué endpoint arreglar: en 
 **E5. ¿Por qué `status_class` y no el código exacto?**
 Para mantener pocas series. Basta para separar cliente de servidor; a cambio no distinguimos un 401
 de un 404.
+
+**E6. ¿La latencia de Grafana es la que nota el usuario?**
+No exactamente. Grafana muestra la latencia del servidor, medida dentro de Flask. La que imprime
+`demo/escenarios.py` es la del cliente, mayor porque incluye la transferencia de la respuesta y la
+espera en cola.
